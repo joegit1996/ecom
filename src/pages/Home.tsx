@@ -275,7 +275,7 @@ function ShopsRail() {
               style={{ backgroundColor: s.palette[0], color: s.palette[1] }}
             >
               <div className="flex items-center justify-between text-[11px] font-semibold">
-                <span className="opacity-80">Est. {s.established}</span>
+                <span className="opacity-80">{s.established ? `Est. ${s.established}` : `Delivery in ${s.deliveryDays} day${s.deliveryDays === 1 ? '' : 's'}`}</span>
                 {s.verified && <VerifiedTick />}
               </div>
               <div>

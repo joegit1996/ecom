@@ -19,7 +19,7 @@ export function ShopsPage() {
                 style={{ backgroundColor: s.palette[0], color: s.palette[1] }}
               >
                 <div className="flex items-center justify-between text-[11px] font-semibold">
-                  <span className="opacity-80">Est. {s.established}</span>
+                  <span className="opacity-80">{s.established ? `Est. ${s.established}` : `Delivery in ${s.deliveryDays} day${s.deliveryDays === 1 ? '' : 's'}`}</span>
                   {s.verified && (
                     <span className="inline-flex items-center gap-1 bg-white/15 backdrop-blur-md rounded-full px-2 py-0.5">
                       <svg viewBox="0 0 16 16" className="w-3 h-3" fill="currentColor"><path d="M8 0l1.9 1.5 2.4-0.4 0.4 2.4L14.5 5 13 6.9l1.5 2L12.7 10.5l-0.4 2.4-2.4-0.4L8 14l-1.9-1.5-2.4 0.4-0.4-2.4L1.5 9 3 6.9 1.5 5l1.8-1.5 0.4-2.4 2.4 0.4z" /></svg>

@@ -70,7 +70,8 @@ export type Shop = {
   id: string;
   name: string;
   location: string;
-  established: number;
+  /** Founding year. Only set where it is sourced; omitted otherwise. */
+  established?: number;
   rating: number;
   reviewCount: number;
   tagline: string;

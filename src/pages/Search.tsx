@@ -94,7 +94,7 @@ export function SearchPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-sm font-semibold text-gray-900">{s.name}</div>
-                        <div className="text-[11px] text-gray-500">{s.location} · Est. {s.established}</div>
+                        <div className="text-[11px] text-gray-500">{s.location}{s.established ? ` · Est. ${s.established}` : ''}</div>
                       </div>
                       <div className="text-xs text-gray-500 tabular">★ {s.rating}</div>
                     </Link>

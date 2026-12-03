@@ -204,7 +204,7 @@ export function ProductPage({ id }: { id: string }) {
           <div className="min-w-0 flex-1">
             <div className="text-xs text-gray-500">Sold and shipped by</div>
             <div className="text-sm font-bold text-gray-900">{shop.name}</div>
-            <div className="text-xs text-gray-500">★ {shop.rating} · Est. {shop.established}</div>
+            <div className="text-xs text-gray-500">★ {shop.rating}{shop.established ? ` · Est. ${shop.established}` : ''}</div>
           </div>
           <svg viewBox="0 0 16 16" className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth="1.75"><path d="M6 3l5 5-5 5" strokeLinecap="round" strokeLinejoin="round"/></svg>
         </Link>

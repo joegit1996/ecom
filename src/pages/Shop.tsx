@@ -87,7 +87,7 @@ export function ShopPage({ id }: { id: string }) {
                 Verified
               </span>
             )}
-            <span className="opacity-80">Est. {shop.established}</span>
+            <span className="opacity-80">{shop.established ? `Est. ${shop.established}` : `Delivery in ${shop.deliveryDays} day${shop.deliveryDays === 1 ? '' : 's'}`}</span>
           </div>
           <h1 className="fraunces-tight font-black leading-[0.88] tracking-tightest text-[clamp(3rem,13vw,5.5rem)] text-white">
             {shop.name}
@@ -180,7 +180,9 @@ export function ShopPage({ id }: { id: string }) {
         <p className="text-sm text-gray-900 leading-relaxed">{shop.story}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           {[
-            [(new Date().getFullYear() - shop.established) + ' yrs', 'In business'],
+            shop.established
+              ? [(new Date().getFullYear() - shop.established) + ' yrs', 'In business']
+              : [shop.deliveryDays + (shop.deliveryDays === 1 ? ' day' : ' days'), 'Delivery'],
             [shop.reviewCount.toLocaleString(), 'Verified reviews'],
             ['★ ' + shop.rating, 'Buyer rating'],
             [shop.categories.length + '', 'Categories'],
@@ -205,7 +207,7 @@ export function ShopPage({ id }: { id: string }) {
               <div className="rounded-2xl aspect-[5/4] p-4 flex flex-col justify-between relative overflow-hidden" style={{ backgroundColor: s.palette[0], color: s.palette[1] }}>
                 {s.heroImage && <img src={s.heroImage} alt="" className="absolute inset-0 w-full h-full object-cover opacity-50" />}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-black/10" />
-                <div className="relative text-[11px] font-semibold text-white/90">Est. {s.established}</div>
+                <div className="relative text-[11px] font-semibold text-white/90">{s.established ? `Est. ${s.established}` : `Delivery in ${s.deliveryDays} day${s.deliveryDays === 1 ? '' : 's'}`}</div>
                 <div className="relative">
                   <div className="fraunces-tight text-xl font-black leading-none text-white">{s.name}</div>
                   <div className="text-[11px] text-white/80 mt-1">{s.location}</div>
