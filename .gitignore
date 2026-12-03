@@ -1,0 +1,15 @@
+.vercel
+node_modules
+dist
+.DS_Store
+
+# Working files (decks, screenshots, scratch)
+*.pptx
+*.png
+*.jpg
+!public/**/*.png
+!public/**/*.jpg
+screenshots/
+unpacked_new/
+_to_delete/
+.playwright-mcp/
