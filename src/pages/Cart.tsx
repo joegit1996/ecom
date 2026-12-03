@@ -94,7 +94,7 @@ export function CartPage() {
                   <div className="grid grid-cols-[88px_1fr] gap-3 p-3 items-start">
                     <Link to={`/p/${p.id}`} className="block active:scale-[0.98] transition-transform">
                       <div className="aspect-square rounded-2xl overflow-hidden" style={{ backgroundColor: color.hex }}>
-                        <PhoneArt bg={color.hex} fg={color.hex2 ?? '#efe9de'} brand={brandKey(p.brand)} image={p.media.image} alt={p.name} variant="monolith" className="w-full h-full" />
+                        <PhoneArt bg={color.hex} fg={color.hex2 ?? '#efe9de'} brand={brandKey(p.brand)} image={color.image ?? p.media.image} alt={p.name} variant="monolith" className="w-full h-full" />
                       </div>
                     </Link>
                     <div className="min-w-0">

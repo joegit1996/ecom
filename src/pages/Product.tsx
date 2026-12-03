@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useRouter, Link } from '../lib/router';
 import { getProduct, getShop, getFamily, products as ALL } from '../data/products';
-import { PhoneArt, ColorSwatch } from '../components/PhoneArt';
+import { PhoneArt, ColorSwatch, isPackshot } from '../components/PhoneArt';
 import { RichSection } from '../components/RichContent';
 import { ProductCard } from '../components/ProductCard';
 import { useCart, formatKWD } from '../lib/cart';
@@ -56,10 +56,11 @@ export function ProductPage({ id }: { id: string }) {
           fg={color.hex2 ?? tintFor(color.hex)}
           accent={product.media.accent}
           brand={brand}
-          image={product.media.image}
-          alt={product.name}
+          image={color.image ?? product.media.image}
+          alt={`${product.name} in ${color.name}`}
           variant="monolith"
           animated
+          packshotPadding="22% 10% 12%"
           className="w-full h-full"
         />
         {product.badges?.length ? (
@@ -71,7 +72,7 @@ export function ProductPage({ id }: { id: string }) {
             ))}
           </div>
         ) : null}
-        <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-[11px] text-white/90 font-medium">
+        <div className={`absolute bottom-4 left-4 right-4 flex items-center justify-between text-[11px] font-medium ${isPackshot(color.image ?? product.media.image) ? 'text-gray-500' : 'text-white/90'}`}>
           <span>{color.name}</span>
           <span className="tabular">{storage.size}</span>
         </div>
@@ -88,7 +89,7 @@ export function ProductPage({ id }: { id: string }) {
               style={{ backgroundColor: c.hex }}
               aria-label={c.name}
             >
-              <PhoneArt bg={c.hex} fg={c.hex2 ?? tintFor(c.hex)} brand={brand} image={product.media.image} className="w-full h-full" />
+              <PhoneArt bg={c.hex} fg={c.hex2 ?? tintFor(c.hex)} brand={brand} image={c.image ?? product.media.image} className="w-full h-full" />
             </button>
           ))}
         </div>
@@ -188,7 +189,7 @@ export function ProductPage({ id }: { id: string }) {
 
       {/* Rich content — the story */}
       {product.rich.map((block, i) => (
-        <RichSection key={i} block={block} media={product.media} />
+        <RichSection key={i} block={block} media={product.media} colors={product.colors} productHero={false} />
       ))}
 
       {/* Specs */}
@@ -260,7 +261,7 @@ export function ProductPage({ id }: { id: string }) {
             className="fixed bottom-24 left-4 right-4 z-50 bg-gray-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3"
           >
             <div className="w-10 h-10 rounded-xl relative overflow-hidden shrink-0" style={{ backgroundColor: color.hex }}>
-              <PhoneArt bg={color.hex} fg={color.hex2 ?? tintFor(color.hex)} brand={brand} image={product.media.image} className="w-full h-full" />
+              <PhoneArt bg={color.hex} fg={color.hex2 ?? tintFor(color.hex)} brand={brand} image={color.image ?? product.media.image} className="w-full h-full" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-xs text-white/70">Added to bag</div>

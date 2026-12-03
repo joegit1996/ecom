@@ -204,7 +204,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
             <div className="mt-6 px-1">
               <div className="text-sm font-bold text-gray-900 mb-2">Popular now</div>
               <div className="flex flex-wrap gap-2">
-                {['iPhone 17 Pro Max', 'Galaxy S26 Ultra', 'Pixel 10 Pro', 'AirPods Pro 3', 'Sony WH-1000XM6', 'Nothing Phone (3)'].map(t => (
+                {['iPhone 17 Pro Max', 'Galaxy S26 Ultra', 'Pixel 11 Pro', 'AirPods Pro 3', 'Sony WH-1000XM6', 'Nothing Phone (3)'].map(t => (
                   <button key={t} onClick={() => submit(t)} className="chip">{t}</button>
                 ))}
               </div>

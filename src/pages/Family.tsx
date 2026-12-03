@@ -13,6 +13,8 @@ export function FamilyPage({ id }: { id: string }) {
   const products = getProductsByFamily(family.id);
   const brand = brandKey(family.brand);
   const heroImage = getProduct(family.productIds[0])?.media.image;
+  // Every finish across the family, once each, with its official shot.
+  const familyColors = products.flatMap(p => p.colors).filter((c, i, all) => all.findIndex(o => o.name === c.name) === i);
   const heroBlock = family.rich.find(b => b.kind === 'hero');
   const otherBlocks = family.rich.filter(b => b.kind !== 'hero');
   const priceMin = products.length ? Math.min(...products.map(p => p.price)) : 0;
@@ -123,6 +125,7 @@ export function FamilyPage({ id }: { id: string }) {
               key={i}
               block={block}
               media={{ bg: family.heroPalette[0], fg: family.heroPalette[1], brand, image: heroImage }}
+              colors={familyColors}
             />
           ))}
         </section>

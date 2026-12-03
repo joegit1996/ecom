@@ -1,5 +1,5 @@
 import { Link } from '../lib/router';
-import { PhoneArt } from '../components/PhoneArt';
+import { PhoneArt, PACKSHOT_BG, isPackshot } from '../components/PhoneArt';
 import { ProductCard } from '../components/ProductCard';
 import { products, families, shops, categories, getProduct, getProductsByFamily } from '../data/products';
 import { formatKWD } from '../lib/cart';
@@ -28,23 +28,35 @@ export function HomePage() {
 function SimpleHero() {
   const family = families[0]; // iPhone 17
   const heroImage = getProduct(family.productIds[0])?.media.image;
+  const packshot = isPackshot(heroImage);
   return (
     <section className="pt-14 px-4 pb-2">
       <Link to={`/f/${family.id}`} className="block active:scale-[0.99] transition-transform">
-        <div className="relative rounded-2xl overflow-hidden aspect-[4/3]" style={{ backgroundColor: family.heroPalette[0], color: family.heroPalette[2] || '#ffffff' }}>
-          <PhoneArt
-            bg={family.heroPalette[0]}
-            fg={family.heroPalette[1]}
-            accent="#0062FF"
-            brand={brandKey(family.brand)}
-            image={heroImage}
-            alt={family.name}
-            variant="monolith"
-            className="w-full h-full"
-          />
-          <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
-          <div className="absolute inset-0 p-5 flex flex-col justify-end z-10">
-            <div className="inline-flex items-center gap-1.5 self-start mb-3 px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-semibold">
+        <div
+          className="relative rounded-2xl overflow-hidden aspect-[4/3]"
+          style={packshot
+            ? { backgroundColor: PACKSHOT_BG, color: '#021442' }
+            : { backgroundColor: family.heroPalette[0], color: family.heroPalette[2] || '#ffffff' }}
+        >
+          {packshot ? (
+            <img src={heroImage} alt={family.name} decoding="async" className="absolute right-0 top-0 h-full w-1/2 object-contain py-5 pr-3" />
+          ) : (
+            <>
+              <PhoneArt
+                bg={family.heroPalette[0]}
+                fg={family.heroPalette[1]}
+                accent="#0062FF"
+                brand={brandKey(family.brand)}
+                image={heroImage}
+                alt={family.name}
+                variant="monolith"
+                className="w-full h-full"
+              />
+              <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+            </>
+          )}
+          <div className={`absolute inset-y-0 left-0 p-5 flex flex-col justify-end z-10 ${packshot ? 'w-[55%]' : 'right-0'}`}>
+            <div className={`inline-flex items-center gap-1.5 self-start mb-3 px-2.5 py-1 rounded-full text-[11px] font-semibold ${packshot ? 'bg-primary/10 text-primary' : 'bg-white/20 backdrop-blur-md'}`}>
               <span className="w-1.5 h-1.5 rounded-full bg-primary-300" />
               New this week
             </div>
@@ -173,10 +185,21 @@ function ProductFamilies() {
           return (
             <Link to={`/f/${f.id}`} key={f.id} className="shrink-0 w-[78%] max-w-[320px] group active:scale-[0.99] transition-transform">
               <div className="rounded-2xl overflow-hidden bg-white border border-gray-100">
-                <div className="relative aspect-[4/3] overflow-hidden" style={{ backgroundColor: f.heroPalette[0], color: f.heroPalette[2] || '#ffffff' }}>
-                  <PhoneArt bg={f.heroPalette[0]} fg={f.heroPalette[1]} accent="#0062FF" brand={brandKey(f.brand)} image={firstImage} alt={f.name} variant={f.heroArtwork} className="w-full h-full" />
-                  <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
-                  <div className="absolute inset-0 p-4 flex flex-col justify-end z-10">
+                <div
+                  className="relative aspect-[4/3] overflow-hidden"
+                  style={isPackshot(firstImage)
+                    ? { backgroundColor: PACKSHOT_BG, color: '#021442' }
+                    : { backgroundColor: f.heroPalette[0], color: f.heroPalette[2] || '#ffffff' }}
+                >
+                  {isPackshot(firstImage) ? (
+                    <img src={firstImage} alt={f.name} loading="lazy" decoding="async" className="absolute right-0 top-0 h-full w-1/2 object-contain py-4 pr-2" />
+                  ) : (
+                    <>
+                      <PhoneArt bg={f.heroPalette[0]} fg={f.heroPalette[1]} accent="#0062FF" brand={brandKey(f.brand)} image={firstImage} alt={f.name} variant={f.heroArtwork} className="w-full h-full" />
+                      <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+                    </>
+                  )}
+                  <div className={`absolute inset-y-0 left-0 p-4 flex flex-col justify-end z-10 ${isPackshot(firstImage) ? 'w-[55%]' : 'right-0'}`}>
                     <div className="text-[11px] font-semibold opacity-85 mb-1">{f.brand}</div>
                     <div className="fraunces-tight text-2xl font-black leading-none tracking-tight">{f.name}</div>
                     <div className="text-xs mt-1 opacity-85 max-w-[26ch] leading-snug">{f.tagline}</div>

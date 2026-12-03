@@ -11,19 +11,27 @@ type Props = {
   className?: string;
   animated?: boolean;
   screen?: 'off' | 'lockscreen';
-  /** Real product photo path (e.g. /img/phones/iphone-black.jpg). If set,
+  /** Real product photo path (e.g. /img/story/iphone-17-pro-max/unibody.webp). If set,
    *  renders the photo layered over the tinted background instead of the
    *  brand-accurate SVG illustration. */
   image?: string;
   /** Alt text for the real image */
   alt?: string;
+  /** CSS padding around an official packshot, to keep it clear of overlays. */
+  packshotPadding?: string;
 };
 
+export const isPackshot = (src?: string) => !!src?.startsWith('/img/products/');
+
 /**
- * Brand-accurate phone rear panels. Not photorealistic — we don't ship real
- * product photos with unknown licensing. Instead: refined, brand-recognisable
- * illustrations that clearly signal "this is an iPhone / Galaxy / Pixel / …"
- * through camera arrangement and body geometry.
+ * Product imagery. Official manufacturer packshots (public/img/products/) are
+ * preferred and shown on a neutral studio background. Products without one fall
+ * back to brand-recognisable illustrations that signal "this is an iPhone /
+ * Galaxy / Pixel / …" through camera arrangement and body geometry.
+ *
+ * The packshots are manufacturer marketing images, fine for this prototype.
+ * For a live store, replace them with images supplied by the merchants or
+ * distributors, who hold the rights to use them.
  */
 
 function bodyPath(cx: number, cy: number, w: number, h: number, r: number) {
@@ -197,8 +205,28 @@ function LensCluster({ centers, r }: { centers: [number, number][]; r: number })
 }
 
 /* The main renderer */
-export function PhoneArt({ bg, fg, accent, brand = 'generic', variant = 'monolith', className, animated = false, image, alt }: Props) {
-  // If a real product image is provided, render it over a tinted glow.
+/** Studio grey that official packshots are shot on (Apple's #F5F5F7). */
+export const PACKSHOT_BG = '#F5F5F7';
+
+export function PhoneArt({ bg, fg, accent, brand = 'generic', variant = 'monolith', className, animated = false, image, alt, packshotPadding = '6%' }: Props) {
+  // Official product shot: show the product itself on a neutral studio
+  // background, never cropped and never tinted.
+  if (image && isPackshot(image)) {
+    return (
+      <div className={className} style={{ backgroundColor: PACKSHOT_BG, position: 'relative', overflow: 'hidden' }}>
+        <img
+          src={image}
+          alt={alt ?? `${brand} product`}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-contain"
+          style={{ padding: packshotPadding }}
+        />
+      </div>
+    );
+  }
+
+  // Lifestyle photo: render it over a tinted glow.
   if (image) {
     return (
       <div className={className} style={{ backgroundColor: bg, position: 'relative', overflow: 'hidden' }}>

@@ -6,6 +6,7 @@ export type Variant = {
   hex: string;       // primary swatch
   hex2?: string;     // secondary for gradient
   ring?: string;     // ring/accent color
+  image?: string;    // official product shot in this finish, under /img/products/<product>/
 };
 
 export type StorageOption = { size: string; delta: number };
@@ -17,16 +18,16 @@ export type ProductMedia = {
   fg: string;        // foreground for phone/device silhouette
   accent?: string;   // accent color
   brand?: 'apple' | 'samsung' | 'google' | 'nothing' | 'oneplus' | 'xiaomi' | 'honor' | 'generic';
-  image?: string;    // real product photo, path under /img/phones/
+  image?: string;    // main product shot (first finish), path under /img/products/
 };
 
 export type RichBlock =
-  | { kind: 'hero'; eyebrow: string; title: string; sub: string; palette: string[]; artwork: 'aurora' | 'grid' | 'orbit' | 'wave' | 'monolith' | 'prism' }
+  | { kind: 'hero'; eyebrow: string; title: string; sub: string; palette: string[]; artwork: 'aurora' | 'grid' | 'orbit' | 'wave' | 'monolith' | 'prism'; image?: string }
   | { kind: 'sticky'; steps: { title: string; body: string; image?: string }[]; anchorLabel: string; palette: string[] }
-  | { kind: 'parallax'; title: string; caption: string; palette: string[]; layers: string[] }
+  | { kind: 'parallax'; title: string; caption: string; palette: string[]; layers: string[]; image?: string; eyebrow?: string }
   | { kind: 'feature'; eyebrow: string; title: string; body: string; stat?: { value: string; label: string }; palette: string[] }
   | { kind: 'compare'; title: string; rows: { label: string; ours: string; theirs: string }[]; palette: string[] }
-  | { kind: 'video'; caption: string; runtime: string; palette: string[] }
+  | { kind: 'video'; caption: string; runtime: string; palette: string[]; image?: string }
   | { kind: 'variantShow'; title: string; palette: string[] }
   | { kind: 'quote'; text: string; author: string; palette: string[] };
 
