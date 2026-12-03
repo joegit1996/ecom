@@ -34,24 +34,23 @@ const THEMES: Record<string, BrandTheme> = {
     accent: '#f5f5f7',
     tagline: 'Think different.',
     hero: 'Designed\nin California.',
-    heroImage: '/img/phones/hero-lifestyle.jpg',
+    heroImage: '/img/story/iphone-17-pro-max/finishes.webp',
     story: {
       title: 'Hardware,\nsoftware,\nsilicon.\nOne roof.',
       body: 'That vertical integration is why the iPhone camera talks to the MacBook screen and why AirPods pair the moment you flip the case. The Kuwait experience is the same as the Cupertino one.',
-      image: '/img/story/chip-macro.jpg',
+      image: '/img/story/iphone-17-pro-max/unibody.webp',
       stats: [
         { value: '1976', label: 'Founded, Cupertino' },
-        { value: '2.2B+', label: 'Active devices' },
-        { value: '56', label: 'Countries with a Store' },
-        { value: '30k+', label: 'Engineers' },
+        { value: '2.35B', label: 'Active devices, Jan 2025' },
+        { value: '3000', label: 'Nits peak outdoor, iPhone 17' },
+        { value: '8×', label: 'Optical-quality zoom, 17 Pro' },
       ],
     },
     pillars: [
-      { title: 'Silicon', body: 'A-series and M-series chips designed in-house. Performance per watt no rival can match.', stat: 'A19 Pro', image: '/img/story/chip-macro.jpg' },
-      { title: 'Ecosystem', body: 'Handoff, AirDrop, Universal Clipboard, Continuity Camera. Devices that finish each other\'s sentences.', stat: '7 device classes', image: '/img/story/glass-macro.jpg' },
-      { title: 'Privacy', body: 'On-device Apple Intelligence. Your data never leaves the phone unless you say so.', stat: 'On-device AI', image: '/img/story/cooling.jpg' },
+      { title: 'Silicon', body: 'A-series and M-series chips designed in-house. Performance per watt no rival can match.', stat: 'A19 Pro', image: '/img/story/iphone-17-pro-max/vapor-chamber.webp' },
+      { title: 'Ecosystem', body: 'Handoff, AirDrop, Universal Clipboard, Continuity Camera. Devices that finish each other\'s sentences.', stat: 'Continuity', image: '/img/story/iphone-17-pro-max/finishes.webp' },
+      { title: 'Privacy', body: 'On-device Apple Intelligence. Your data never leaves the phone unless you say so.', stat: 'On-device AI', image: '/img/story/iphone-17-pro-max/ceramic-shield.webp' },
     ],
-    editorialQuote: { text: '"There is no substitute for the iPhone. Not from anyone else."', author: '— Wired, on iPhone 17 Pro Max' },
   },
   samsung: {
     displayName: 'Samsung',
@@ -62,7 +61,7 @@ const THEMES: Record<string, BrandTheme> = {
     hero: 'Galaxy.\nSince 2010.',
     story: {
       title: 'One UI.\nEndless capability.',
-      body: 'Samsung ships the most complete Android experience in the market. Galaxy AI runs on-device. The 200MP sensor is unrivalled. Sold across Kuwait through Best Al Yousifi since 1968.',
+      body: 'One UI 7 brings Galaxy AI to the whole S25 line-up. On the Ultra it pairs with a 200MP main camera, 100× Space Zoom and a built-in S Pen.',
       stats: [
         { value: '1938', label: 'Founded' },
         { value: '200MP', label: 'Wide sensor' },
@@ -70,11 +69,10 @@ const THEMES: Record<string, BrandTheme> = {
       ],
     },
     pillars: [
-      { title: 'Galaxy AI', body: 'Live Translate, Circle to Search, Note Assist, Generative Edit. On-device.', stat: 'On-device' },
-      { title: 'Camera', body: '200MP wide + 50MP ultra-wide + 50MP telephoto. 1× to 100× Space Zoom.', stat: '100×' },
-      { title: 'S Pen', body: 'Bluetooth-enabled. Air Actions. Note-taking that feels like real paper.', stat: 'Built in' },
+      { title: 'Galaxy AI', body: 'Circle to Search, Audio Eraser, Now Brief and Live Translate, built into One UI 7.', stat: 'One UI 7', image: '/img/story/galaxy-s25-ultra/circle-to-search.webp' },
+      { title: 'Camera', body: '200MP wide, 50MP ultra-wide, 50MP 5× and 10MP 3× telephoto. 1× to 100× Space Zoom.', stat: '100×', image: '/img/story/galaxy-s25-ultra/nightography.webp' },
+      { title: 'S Pen', body: 'Built into the titanium body. Write, sketch and select with precision.', stat: 'Built in', image: '/img/story/galaxy-s25-ultra/titanium.webp' },
     ],
-    editorialQuote: { text: '"The best Android phone you can buy right now. Full stop."', author: '— Engadget' },
   },
   google: {
     displayName: 'Google',

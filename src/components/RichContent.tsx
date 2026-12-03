@@ -1,30 +1,68 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
-import type { RichBlock } from '../data/types';
-import { PhoneArt } from './PhoneArt';
+import type { RichBlock, Variant } from '../data/types';
+import { PhoneArt, PACKSHOT_BG, isPackshot } from './PhoneArt';
 
 type Media = { bg: string; fg: string; accent?: string; brand?: any; image?: string };
 
-export function RichSection({ block, media }: { block: RichBlock; media: Media }) {
+/**
+ * `colors` feeds the finishes carousel with the real colour line-up and its
+ * official shots. `productHero={false}` is for the product page, which already
+ * shows the packshot at the top, so a hero without its own editorial image
+ * renders as a type-led chapter instead of repeating the same photo.
+ */
+export function RichSection({ block, media, colors, productHero = true }: { block: RichBlock; media: Media; colors?: Variant[]; productHero?: boolean }) {
   switch (block.kind) {
-    case 'hero': return <HeroBlock b={block} media={media} />;
+    case 'hero': return <HeroBlock b={block} media={media} productHero={productHero} />;
     case 'sticky': return <StickyBlock b={block} media={media} />;
     case 'parallax': return <ParallaxBlock b={block} media={media} />;
     case 'feature': return <FeatureBlock b={block} media={media} />;
     case 'compare': return <CompareBlock b={block} />;
     case 'video': return <VideoBlock b={block} media={media} />;
-    case 'variantShow': return <VariantShowBlock b={block} media={media} />;
+    case 'variantShow': return <VariantShowBlock b={block} media={media} colors={colors} />;
     case 'quote': return <QuoteBlock b={block} />;
   }
 }
 
 /* ─── HERO — full-viewport chapter with product image ─── */
-function HeroBlock({ b, media }: any) {
+function HeroBlock({ b, media, productHero }: any) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [0, -40]);
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.05]);
   const opacity = useTransform(scrollYProgress, [0, 0.85], [1, 0]);
+
+  // Editorial photo supplied for this chapter: full-bleed, dark scrim, white type.
+  const photo: string | undefined = b.image ?? (media?.image && !isPackshot(media.image) ? media.image : undefined);
+
+  if (!photo && isPackshot(media?.image)) {
+    // Packshot on the studio grey, type underneath. Never cropped or darkened.
+    if (productHero) {
+      return (
+        <section ref={ref} className="relative overflow-hidden pt-8 pb-12" style={{ backgroundColor: PACKSHOT_BG, color: '#021442' }}>
+          <motion.div style={{ scale }} className="relative h-[44svh] mx-6">
+            <img src={media.image} alt={b.eyebrow} decoding="async" className="absolute inset-0 w-full h-full object-contain" />
+          </motion.div>
+          <motion.div style={{ y, opacity }} className="relative px-5 mt-8">
+            <div className="text-xs font-semibold text-primary mb-2">{b.eyebrow}</div>
+            <h1 className="fraunces-tight font-black leading-[0.9] tracking-tightest text-[clamp(2.5rem,11vw,4.5rem)] whitespace-pre-line">{b.title}</h1>
+            <p className="mt-3 text-sm max-w-[36ch] leading-snug text-gray-600">{b.sub}</p>
+          </motion.div>
+        </section>
+      );
+    }
+    // Product page: the packshot is already on screen above, so lead with type.
+    return (
+      <section ref={ref} className="relative overflow-hidden px-5 pt-16 pb-14" style={{ backgroundColor: b.palette[0], color: b.palette[2] || '#ffffff' }}>
+        <div className="absolute inset-0" style={{ background: `radial-gradient(120% 80% at 85% 0%, ${b.palette[1]}55, transparent 60%)` }} />
+        <motion.div style={{ y, opacity }} className="relative">
+          <div className="text-xs font-semibold opacity-80 mb-3">{b.eyebrow}</div>
+          <h2 className="fraunces-tight font-black leading-[0.9] tracking-tightest text-[clamp(2.5rem,11vw,4.5rem)] whitespace-pre-line">{b.title}</h2>
+          <p className="mt-4 text-sm max-w-[36ch] leading-snug opacity-85">{b.sub}</p>
+        </motion.div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -33,18 +71,13 @@ function HeroBlock({ b, media }: any) {
       style={{ backgroundColor: b.palette[0], color: b.palette[2] || '#ffffff' }}
     >
       <motion.div style={{ scale }} className="absolute inset-0">
-        <PhoneArt
-          bg={b.palette[0]}
-          fg={b.palette[1]}
-          accent={media?.accent}
-          brand={media?.brand}
-          image={media?.image}
-          variant={b.artwork}
-          animated
-          className="w-full h-full"
-        />
+        {photo ? (
+          <img src={photo} alt="" decoding="async" className="w-full h-full object-cover" />
+        ) : (
+          <PhoneArt bg={b.palette[0]} fg={b.palette[1]} accent={media?.accent} brand={media?.brand} variant={b.artwork} animated className="w-full h-full" />
+        )}
       </motion.div>
-      <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/60 via-black/25 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
       <motion.div style={{ y, opacity }} className="relative z-10 w-full px-5 pb-8 pt-16">
         <div className="text-xs font-semibold opacity-85 mb-2">{b.eyebrow}</div>
         <h1 className="fraunces-tight font-black leading-[0.9] tracking-tightest text-[clamp(2.5rem,11vw,4.5rem)] whitespace-pre-line">
@@ -93,8 +126,9 @@ function StepChapter({ step, index, anchor, palette, media }: any) {
   // Alternate composition per chapter: text-bottom / text-top-with-photo-focus
   const align = index % 2 === 0 ? 'end' : 'start';
 
-  // Use step image if provided; fall back to media.image; final fallback: SVG art
-  const heroImage = step.image ?? media?.image;
+  // Each chapter needs its own editorial photo. A packshot would be cropped by
+  // object-cover, so chapters without one fall back to the illustration.
+  const heroImage: string | undefined = step.image ?? (isPackshot(media?.image) ? undefined : media?.image);
 
   return (
     <section
@@ -105,7 +139,7 @@ function StepChapter({ step, index, anchor, palette, media }: any) {
       {/* Full-bleed real photo backdrop */}
       {heroImage ? (
         <motion.div style={{ scale: imgScale, y: imgY }} className="absolute inset-0">
-          <img src={heroImage} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" />
+          <img src={heroImage} alt={step.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
         </motion.div>
       ) : (
         <div className="absolute inset-0 opacity-40">
@@ -145,6 +179,8 @@ function ParallaxBlock({ b, media }: any) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [30, -30]);
   const scale = useTransform(scrollYProgress, [0, 1], [1.05, 1.15]);
+  const fgY = useTransform(scrollYProgress, [0, 1], [80, -80]);
+  const photo: string | undefined = b.image ?? (isPackshot(media?.image) ? undefined : media?.image);
 
   return (
     <section
@@ -152,26 +188,26 @@ function ParallaxBlock({ b, media }: any) {
       className="relative min-h-[70svh] overflow-hidden"
       style={{ backgroundColor: b.palette[0] }}
     >
-      {media?.image ? (
+      {photo ? (
         <>
           <motion.div style={{ scale, y }} className="absolute inset-0">
-            <img src={media.image} alt="" className="w-full h-full object-cover" />
+            <img src={photo} alt={b.caption} loading="lazy" decoding="async" className="w-full h-full object-cover" />
           </motion.div>
-          <div className="absolute inset-0 bg-black/45" />
+          <div className="absolute inset-0 bg-black/15" />
         </>
       ) : (
         <>
           <motion.div style={{ y }} className="absolute inset-0 opacity-50">
             <PhoneArt bg={b.palette[0]} fg={b.palette[1]} variant="wave" className="w-full h-full" />
           </motion.div>
-          <motion.div style={{ y: useTransform(scrollYProgress, [0, 1], [80, -80]) }} className="absolute inset-0 flex items-center justify-center">
+          <motion.div style={{ y: fgY }} className="absolute inset-0 flex items-center justify-center">
             <PhoneArt bg="transparent" fg={b.palette[1]} brand={media?.brand} variant="monolith" className="w-[55%] h-full" />
           </motion.div>
         </>
       )}
       <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
       <div className="relative z-10 min-h-[70svh] flex flex-col justify-end px-5 pb-12" style={{ color: '#ffffff' }}>
-        <div className="text-[10px] font-semibold opacity-80 mb-3">Highlight</div>
+        <div className="text-[10px] font-semibold opacity-80 mb-3">{b.eyebrow ?? 'Highlight'}</div>
         <h2 className="fraunces-tight font-black leading-[0.9] tracking-tightest text-[clamp(2rem,9vw,3.5rem)] max-w-[20ch]">
           {b.title}
         </h2>
@@ -271,8 +307,8 @@ function VideoBlock({ b, media }: any) {
   return (
     <section className="relative overflow-hidden" style={{ backgroundColor: b.palette[0], color: b.palette[1] }}>
       <div className="relative aspect-[4/5] w-full">
-        {media?.image ? (
-          <img src={media.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        {b.image ? (
+          <img src={b.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
         ) : (
           <PhoneArt bg={b.palette[0]} fg={b.palette[1]} brand={media?.brand} variant="prism" className="w-full h-full" />
         )}
@@ -289,11 +325,11 @@ function VideoBlock({ b, media }: any) {
   );
 }
 
-/* ─── VARIANT SHOW — big horizontal-scroll product cards per finish ─── */
-function VariantShowBlock({ b, media }: any) {
-  // Derive swatches from context in a simple way — for iPhone we hard-code
-  // the current colours; other product families will get a sensible default.
-  const swatches = getSwatches(b);
+/* ─── VARIANT SHOW — horizontal carousel of the real finishes ─── */
+function VariantShowBlock({ b, media, colors }: { b: any; media: Media; colors?: Variant[] }) {
+  // Real colour line-up when the page passes it; otherwise the swatch-only fallback.
+  const swatches: { name: string; hex: string; image?: string }[] =
+    colors && colors.length ? colors : getSwatches(b);
 
   return (
     <section className="py-12" style={{ backgroundColor: b.palette[0], color: b.palette[1] }}>
@@ -301,19 +337,17 @@ function VariantShowBlock({ b, media }: any) {
         <h2 className="fraunces-tight font-black text-[clamp(1.75rem,6vw,2.5rem)] leading-tight tracking-tight max-w-[20ch] whitespace-pre-line">
           {b.title}
         </h2>
+        {swatches.length > 1 && <div className="mt-2 text-xs opacity-60">Swipe to see all {swatches.length}</div>}
       </div>
-      <div className="flex gap-3 overflow-x-auto no-scrollbar scroll-touch px-5">
+      <div className="flex gap-3 overflow-x-auto no-scrollbar scroll-touch px-5 scroll-px-5 snap-x snap-mandatory">
         {swatches.map(s => (
-          <div key={s.name} className="shrink-0 w-[72%] max-w-[300px]">
-            <div className="aspect-[3/4] relative overflow-hidden rounded-2xl" style={{ backgroundColor: s.hex }}>
-              <PhoneArt
-                bg={s.hex}
-                fg={tintFor(s.hex)}
-                brand={media?.brand}
-                image={media?.image}
-                variant="monolith"
-                className="w-full h-full"
-              />
+          <div key={s.name} className="shrink-0 w-[72%] max-w-[300px] snap-start">
+            <div className="aspect-[3/4] relative overflow-hidden rounded-2xl" style={{ backgroundColor: s.image ? PACKSHOT_BG : s.hex }}>
+              {s.image ? (
+                <img src={s.image} alt={s.name} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-contain p-6" />
+              ) : (
+                <PhoneArt bg={s.hex} fg={tintFor(s.hex)} brand={media?.brand} variant="monolith" className="w-full h-full" />
+              )}
             </div>
             <div className="mt-3 flex items-center gap-2">
               <span className="w-3 h-3 rounded-full shrink-0" style={{ background: s.hex, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.15)' }} />
@@ -327,30 +361,16 @@ function VariantShowBlock({ b, media }: any) {
 }
 
 function getSwatches(b: any): { hex: string; name: string }[] {
-  // For iPhone 17 Pro / Pro Max colours
-  if (/pro/i.test(b.title) || /cosmic/i.test(b.title) || /orange.*silver/i.test(b.title)) {
-    return [
-      { hex: '#d4622a', name: 'Cosmic Orange' },
-      { hex: '#2e4a6b', name: 'Deep Blue' },
-      { hex: '#e3e4e6', name: 'Silver' },
-    ];
-  }
-  // Titanium finishes (Samsung Ultra)
+  // Fallback only, for pages that don't pass a colour line-up.
   if (/titanium/i.test(b.title)) {
     return [
-      { hex: '#7a8ea3', name: 'Silverblue' },
-      { hex: '#1a1a1c', name: 'Black' },
-      { hex: '#7c7c7f', name: 'Gray' },
-      { hex: '#e3e3e0', name: 'Whitesilver' },
+      { hex: '#8e9fbc', name: 'Titanium Silverblue' },
+      { hex: '#4a4a4d', name: 'Titanium Black' },
+      { hex: '#b3ab9e', name: 'Titanium Gray' },
+      { hex: '#d9d9d6', name: 'Titanium Whitesilver' },
     ];
   }
-  // Default: neutral finishes
-  return [
-    { hex: '#c6a37a', name: 'Desert' },
-    { hex: '#2b2622', name: 'Black' },
-    { hex: '#efe9de', name: 'White' },
-    { hex: '#465a6b', name: 'Blue' },
-  ];
+  return [];
 }
 
 function tintFor(hex: string): string {

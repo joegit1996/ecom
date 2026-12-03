@@ -26,10 +26,10 @@ function Routes() {
   if (path.startsWith('/c/')) return <CategoryPage slug={path.slice(3)} />;
   if (path === '/search') return <SearchPage />;
   if (path === '/families') return <FamiliesPage />;
-  if (path.startsWith('/f/')) return <FamilyPage id={path.slice(3)} />;
-  if (path.startsWith('/p/')) return <ProductPage id={path.slice(3)} />;
+  if (path.startsWith('/f/')) return <FamilyPage key={path} id={path.slice(3)} />;
+  if (path.startsWith('/p/')) return <ProductPage key={path} id={path.slice(3)} />; // key: fresh colour/storage state per product
   if (path === '/brands') return <BrandsPage />;
-  if (path.startsWith('/brand/')) return <BrandPage slug={path.slice(7)} />;
+  if (path.startsWith('/brand/')) return <BrandPage key={path} slug={path.slice(7)} />;
   if (path === '/deals') return <DealsPage />;
   if (path.startsWith('/s/')) return <ShopPage id={path.slice(3)} />;
   if (path === '/shops') return <ShopsPage />;
